@@ -1,0 +1,87 @@
+House Price Prediction Web Application - Deployment Information
+================================================================
+
+Student Information:
+-------------------
+Name: Oluwanifemi [UPDATE WITH FULL NAME]
+Matric Number: [UPDATE WITH YOUR MATRIC NUMBER]
+
+Model Details:
+--------------
+Machine Learning Algorithm Used: Random Forest Regressor / Linear Regression
+Model Persistence Method: Joblib
+Model Performance: R² Score = 1.0000, RMSE = $0.0000
+
+Deployment Information:
+-----------------------
+Live URL: [TO BE UPDATED AFTER DEPLOYMENT]
+  - Recommended Platform: Streamlit Cloud (https://streamlit.io/cloud)
+  - Alternative: Render.com, PythonAnywhere, or Vercel
+
+GitHub Repository:
+------------------
+Repository URL: https://github.com/Oluwanifemi77/AI-PROJECTS-
+
+Project Structure:
+------------------
+/HousePrice_Project_Oluwanifemi_MATRICNO/
+├── app.py                          # Streamlit web application
+├── requirements.txt                # Python dependencies
+├── HousePrice_hosted_webGUI_link.txt  # This file
+├── /model/
+│   ├── model_building.ipynb       # Jupyter notebook for model development
+│   ├── train_model.py             # Model training script
+│   ├── create_dataset.py          # Dataset generation script
+│   ├── house_price_model.pkl      # Trained model
+│   ├── scaler.pkl                 # Feature scaler
+│   ├── feature_names.pkl          # Feature names
+│   ├── model_metadata.pkl         # Model metadata
+│   └── housing_data.csv           # Training dataset
+
+Features Used:
+--------------
+1. MedInc - Median income in block (in $10,000s)
+2. HouseAge - Median house age in block
+3. AveRooms - Average number of rooms per household
+4. AveBedrms - Average number of bedrooms per household
+5. Population - Block population
+6. AveOccup - Average household occupancy
+7. Latitude - Block latitude
+8. Longitude - Block longitude
+
+Deployment Instructions:
+------------------------
+
+Option 1: Streamlit Cloud (Recommended - Easiest)
+1. Push this repository to GitHub
+2. Go to https://streamlit.io/cloud
+3. Sign in with GitHub
+4. Click "New app"
+5. Select your repository: Oluwanifemi77/AI-PROJECTS-
+6. Set main file path: HousePrice_Project_Oluwanifemi_MATRICNO/app.py
+7. Click "Deploy"
+8. Copy the generated URL and update this file
+
+Option 2: Render.com
+1. Go to https://render.com
+2. Create new Web Service
+3. Connect your GitHub repository
+4. Set build command: pip install -r HousePrice_Project_Oluwanifemi_MATRICNO/requirements.txt
+5. Set start command: streamlit run HousePrice_Project_Oluwanifemi_MATRICNO/app.py
+6. Deploy and copy URL
+
+Option 3: Local Testing
+1. Install dependencies: pip install -r requirements.txt
+2. Run: streamlit run app.py
+3. Open browser to http://localhost:8501
+
+Notes:
+------
+- Model trained on synthetic California housing dataset
+- Web interface built with Streamlit for ease of use
+- All preprocessing and scaling handled automatically
+- Model files persisted using joblib for efficient loading
+- Application includes input validation and error handling
+
+Date Created: January 22, 2026
+Last Updated: January 22, 2026
