@@ -13,10 +13,10 @@ This project demonstrates an end-to-end machine learning workflow including:
 ## 🎯 Features
 
 - **Machine Learning Models**: Linear Regression and Random Forest Regressor
-- **Interactive Web Interface**: Built with Streamlit for easy user interaction
+- **Interactive Web Interface**: Built with Flask for production-ready deployment
 - **Real-time Predictions**: Instant house price predictions based on user input
 - **Model Metrics**: High accuracy with R² score tracking
-- **Scalable Architecture**: Ready for deployment on multiple platforms
+- **Vercel Ready**: Optimized for Vercel deployment with one-click setup
 
 ## 📁 Project Structure
 
@@ -58,10 +58,10 @@ pip install -r requirements.txt
 
 3. Run the application:
 ```bash
-streamlit run app.py
+python app.py
 ```
 
-4. Open your browser to `http://localhost:8501`
+4. Open your browser to `http://localhost:5000`
 
 ## 📊 Model Details
 
@@ -97,21 +97,25 @@ The model training includes:
 
 ## 🌐 Deployment
 
-### Streamlit Cloud (Recommended)
+### Vercel (Recommended - Super Easy!)
 
-1. Push code to GitHub
-2. Visit [Streamlit Cloud](https://streamlit.io/cloud)
-3. Connect your GitHub repository
-4. Deploy with one click
-5. Get instant shareable URL
+**3-Step Deployment:**
 
-### Alternative Platforms
+1. Go to [Vercel](https://vercel.com) and sign in with GitHub
+2. Click "Add New Project" and select this repository
+3. Set Root Directory to `HousePrice_Project_Oluwanifemi_MATRICNO` and click Deploy
 
-- **Render.com**: Full-stack deployment
-- **PythonAnywhere**: Python-focused hosting
-- **Vercel**: Fast API deployment
+That's it! Your app will be live in 2-3 minutes.
 
-See `HousePrice_hosted_webGUI_link.txt` for detailed deployment instructions.
+**Detailed Guide**: See `VERCEL_DEPLOYMENT.md` for complete step-by-step instructions.
+
+### Why Vercel?
+
+- ✅ **Free Tier**: Generous free plan
+- ✅ **One-Click Deploy**: No complex configuration
+- ✅ **Auto HTTPS**: Automatic SSL certificates
+- ✅ **Fast Global CDN**: Lightning-fast worldwide
+- ✅ **GitHub Integration**: Auto-deploy on push
 
 ## 💻 Usage
 
@@ -138,23 +142,25 @@ This will:
 ## 🔧 Technologies Used
 
 - **Python 3.8+**
+- **Flask** - Web framework
 - **scikit-learn** - Machine learning
 - **pandas** - Data manipulation
 - **numpy** - Numerical computing
-- **Streamlit** - Web interface
 - **matplotlib/seaborn** - Visualization
 - **joblib** - Model persistence
+- **Vercel** - Deployment platform
 
 ## 📝 Requirements
 
 See `requirements.txt` for complete list of dependencies:
+- Flask>=2.3.0
 - pandas>=1.3.0
 - numpy>=1.21.0
 - scikit-learn>=1.0.0
-- streamlit>=1.20.0
 - matplotlib>=3.4.0
 - seaborn>=0.11.0
 - joblib>=1.1.0
+- gunicorn>=21.2.0
 
 ## 🤝 Contributing
 
@@ -181,7 +187,7 @@ For questions or issues:
 - **Course**: Machine Learning / AI
 - **Project Type**: House Price Prediction
 - **Submission Date**: January 22, 2026
-- **Platform**: Streamlit Web Application
+- **Platform**: Flask Web Application (Vercel Deployment)
 
 ---
 

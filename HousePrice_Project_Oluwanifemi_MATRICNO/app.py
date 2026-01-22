@@ -1,193 +1,126 @@
 """
 House Price Prediction Web Application
-Built with Streamlit
+Flask-based application for Vercel deployment
 """
 
-import streamlit as st
+from flask import Flask, render_template, request, jsonify
 import pandas as pd
 import numpy as np
 import joblib
 import os
 
-# Page configuration
-st.set_page_config(
-    page_title="House Price Predictor",
-    page_icon="🏠",
-    layout="wide"
-)
+app = Flask(__name__)
 
-# Custom CSS
-st.markdown("""
-    <style>
-    .main {
-        padding: 2rem;
-    }
-    .stButton>button {
-        width: 100%;
-        background-color: #4CAF50;
-        color: white;
-        padding: 0.5rem;
-        font-size: 1.1rem;
-        border-radius: 0.5rem;
-    }
-    .stButton>button:hover {
-        background-color: #45a049;
-    }
-    .prediction-box {
-        background-color: #f0f8ff;
-        padding: 2rem;
-        border-radius: 1rem;
-        border: 2px solid #4CAF50;
-        margin: 1rem 0;
-    }
-    </style>
-""", unsafe_allow_html=True)
+# Load model artifacts at startup
+MODEL_DIR = 'model'
+model = None
+scaler = None
+feature_names = None
+metadata = None
 
-# Load model artifacts
-@st.cache_resource
 def load_model_artifacts():
-    """Load the trained model, scaler, and feature names"""
+    """Load all model artifacts"""
+    global model, scaler, feature_names, metadata
     try:
-        model_path = 'model/house_price_model.pkl'
-        scaler_path = 'model/scaler.pkl'
-        features_path = 'model/feature_names.pkl'
-        metadata_path = 'model/model_metadata.pkl'
-
-        model = joblib.load(model_path)
-        scaler = joblib.load(scaler_path)
-        feature_names = joblib.load(features_path)
-        metadata = joblib.load(metadata_path)
-
-        return model, scaler, feature_names, metadata
+        model = joblib.load(os.path.join(MODEL_DIR, 'house_price_model.pkl'))
+        scaler = joblib.load(os.path.join(MODEL_DIR, 'scaler.pkl'))
+        feature_names = joblib.load(os.path.join(MODEL_DIR, 'feature_names.pkl'))
+        metadata = joblib.load(os.path.join(MODEL_DIR, 'model_metadata.pkl'))
+        return True
     except Exception as e:
-        st.error(f"Error loading model: {str(e)}")
-        return None, None, None, None
+        print(f"Error loading model: {str(e)}")
+        return False
 
-# Load the model
-model, scaler, feature_names, metadata = load_model_artifacts()
+# Load models when app starts
+load_model_artifacts()
 
-# App title and description
-st.title("🏠 House Price Prediction System")
-st.markdown("### Predict house prices based on property features")
+@app.route('/')
+def index():
+    """Render the main page"""
+    return render_template('index.html',
+                         model_info=metadata if metadata else {})
 
-if model is not None and metadata is not None:
-    # Display model information
-    with st.expander("ℹ️ Model Information", expanded=False):
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            st.metric("Algorithm", metadata['model_name'])
-        with col2:
-            st.metric("R² Score", f"{metadata['test_r2']:.4f}")
-        with col3:
-            st.metric("RMSE", f"${metadata['test_rmse']:.4f}")
-        with col4:
-            st.metric("Features", metadata['n_features'])
+@app.route('/predict', methods=['POST'])
+def predict():
+    """Handle prediction requests"""
+    try:
+        # Get form data
+        input_data = {
+            'MedInc': float(request.form.get('MedInc', 0)),
+            'HouseAge': float(request.form.get('HouseAge', 0)),
+            'AveRooms': float(request.form.get('AveRooms', 0)),
+            'AveBedrms': float(request.form.get('AveBedrms', 0)),
+            'Population': float(request.form.get('Population', 0)),
+            'AveOccup': float(request.form.get('AveOccup', 0)),
+            'Latitude': float(request.form.get('Latitude', 0)),
+            'Longitude': float(request.form.get('Longitude', 0))
+        }
 
-    st.markdown("---")
+        # Validate inputs
+        if any(v == 0 for v in input_data.values()):
+            return render_template('index.html',
+                                 error="Please fill in all fields",
+                                 model_info=metadata if metadata else {})
 
-    # Feature descriptions
-    feature_descriptions = {
-        'MedInc': ('Median Income', 'Median household income in block (in $10,000s)', 0.5, 15.0, 5.0),
-        'HouseAge': ('House Age', 'Median age of houses in block (years)', 1.0, 52.0, 20.0),
-        'AveRooms': ('Average Rooms', 'Average number of rooms per household', 3.0, 10.0, 6.0),
-        'AveBedrms': ('Average Bedrooms', 'Average number of bedrooms per household', 1.0, 5.0, 3.0),
-        'Population': ('Population', 'Block population', 100.0, 5000.0, 1500.0),
-        'AveOccup': ('Average Occupancy', 'Average household size', 1.0, 6.0, 3.0),
-        'Latitude': ('Latitude', 'Block latitude', 32.0, 42.0, 37.0),
-        'Longitude': ('Longitude', 'Block longitude', -124.0, -114.0, -119.0)
-    }
+        # Create DataFrame with correct feature order
+        input_df = pd.DataFrame([input_data])
+        input_df = input_df[feature_names]
 
-    # Input section
-    st.subheader("📝 Enter Property Details")
+        # Scale the input
+        input_scaled = scaler.transform(input_df)
 
-    # Create input fields in columns
-    col1, col2 = st.columns(2)
+        # Make prediction
+        prediction = model.predict(input_scaled)[0]
 
-    input_data = {}
+        # Convert to actual price (multiply by 100,000)
+        predicted_price = prediction * 100000
 
-    with col1:
-        st.markdown("#### Economic & Location Features")
-        for feature in ['MedInc', 'Latitude', 'Longitude', 'Population']:
-            if feature in feature_names:
-                label, description, min_val, max_val, default_val = feature_descriptions[feature]
-                input_data[feature] = st.number_input(
-                    label,
-                    min_value=float(min_val),
-                    max_value=float(max_val),
-                    value=float(default_val),
-                    step=0.1,
-                    help=description
-                )
+        return render_template('index.html',
+                             prediction=predicted_price,
+                             input_data=input_data,
+                             model_info=metadata if metadata else {})
 
-    with col2:
-        st.markdown("#### Property Features")
-        for feature in ['HouseAge', 'AveRooms', 'AveBedrms', 'AveOccup']:
-            if feature in feature_names:
-                label, description, min_val, max_val, default_val = feature_descriptions[feature]
-                input_data[feature] = st.number_input(
-                    label,
-                    min_value=float(min_val),
-                    max_value=float(max_val),
-                    value=float(default_val),
-                    step=0.1,
-                    help=description
-                )
+    except Exception as e:
+        return render_template('index.html',
+                             error=f"Error making prediction: {str(e)}",
+                             model_info=metadata if metadata else {})
 
-    st.markdown("---")
+@app.route('/api/predict', methods=['POST'])
+def api_predict():
+    """API endpoint for predictions (JSON)"""
+    try:
+        data = request.get_json()
 
-    # Prediction button
-    if st.button("🔮 Predict House Price", use_container_width=True):
-        try:
-            # Prepare input data in correct order
-            input_df = pd.DataFrame([input_data])
-            input_df = input_df[feature_names]  # Ensure correct feature order
+        # Create DataFrame
+        input_df = pd.DataFrame([data])
+        input_df = input_df[feature_names]
 
-            # Scale the input
-            input_scaled = scaler.transform(input_df)
+        # Scale and predict
+        input_scaled = scaler.transform(input_df)
+        prediction = model.predict(input_scaled)[0]
+        predicted_price = prediction * 100000
 
-            # Make prediction
-            prediction = model.predict(input_scaled)[0]
+        return jsonify({
+            'success': True,
+            'predicted_price': predicted_price,
+            'model': metadata['model_name'] if metadata else 'Unknown',
+            'r2_score': metadata['test_r2'] if metadata else 0
+        })
 
-            # Convert to actual price (multiply by 100,000 as it's in units of $100,000)
-            predicted_price = prediction * 100000
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 400
 
-            # Display prediction
-            st.markdown("### 🎯 Prediction Result")
-            st.markdown(f"""
-            <div class="prediction-box">
-                <h2 style="text-align: center; color: #4CAF50; margin: 0;">
-                    ${predicted_price:,.2f}
-                </h2>
-                <p style="text-align: center; color: #666; margin-top: 0.5rem;">
-                    Estimated House Price
-                </p>
-            </div>
-            """, unsafe_allow_html=True)
+@app.route('/health')
+def health():
+    """Health check endpoint"""
+    return jsonify({
+        'status': 'healthy',
+        'model_loaded': model is not None,
+        'scaler_loaded': scaler is not None
+    })
 
-            # Show input summary
-            with st.expander("📊 Input Summary"):
-                summary_df = pd.DataFrame({
-                    'Feature': [feature_descriptions[f][0] for f in feature_names],
-                    'Value': [input_data[f] for f in feature_names]
-                })
-                st.dataframe(summary_df, use_container_width=True, hide_index=True)
-
-            # Prediction confidence (based on model metrics)
-            st.info(f"ℹ️ This prediction is based on the {metadata['model_name']} model with an R² score of {metadata['test_r2']:.4f}")
-
-        except Exception as e:
-            st.error(f"❌ Error making prediction: {str(e)}")
-            st.error("Please check your input values and try again.")
-
-    # Footer
-    st.markdown("---")
-    st.markdown("""
-    <div style="text-align: center; color: #666; padding: 1rem;">
-        <p>House Price Prediction System | Powered by Machine Learning</p>
-        <p style="font-size: 0.9rem;">Model: {model_name} | Accuracy: R² = {r2:.4f}</p>
-    </div>
-    """.format(model_name=metadata['model_name'], r2=metadata['test_r2']), unsafe_allow_html=True)
-
-else:
-    st.error("❌ Failed to load model. Please ensure the model files exist in the 'model' directory.")
-    st.info("Required files: house_price_model.pkl, scaler.pkl, feature_names.pkl, model_metadata.pkl")
+if __name__ == '__main__':
+    app.run(debug=True)

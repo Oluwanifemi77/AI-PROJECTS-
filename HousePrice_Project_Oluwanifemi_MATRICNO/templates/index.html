@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Predictor 🏠</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 House Price Prediction System</h1>
+            <p class="subtitle">Predict house prices based on property features using Machine Learning</p>
+        </header>
+
+        {% if model_info %}
+        <div class="model-info">
+            <div class="info-card">
+                <h3>Algorithm</h3>
+                <p>{{ model_info.get('model_name', 'N/A') }}</p>
+            </div>
+            <div class="info-card">
+                <h3>R² Score</h3>
+                <p>{{ "%.4f"|format(model_info.get('test_r2', 0)) }}</p>
+            </div>
+            <div class="info-card">
+                <h3>RMSE</h3>
+                <p>${{ "%.4f"|format(model_info.get('test_rmse', 0)) }}</p>
+            </div>
+            <div class="info-card">
+                <h3>Features</h3>
+                <p>{{ model_info.get('n_features', 0) }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-error">
+            ❌ {{ error }}
+        </div>
+        {% endif %}
+
+        {% if prediction %}
+        <div class="prediction-result">
+            <h2>🎯 Prediction Result</h2>
+            <div class="price-display">
+                ${{ "{:,.2f}".format(prediction) }}
+            </div>
+            <p class="price-label">Estimated House Price</p>
+            {% if model_info %}
+            <p class="confidence-info">
+                ℹ️ Based on {{ model_info.get('model_name', 'ML') }} model with R² score of {{ "%.4f"|format(model_info.get('test_r2', 0)) }}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="form-container">
+            <h2>📝 Enter Property Details</h2>
+            <form method="POST" action="/predict">
+                <div class="form-grid">
+                    <div class="form-section">
+                        <h3>💰 Economic & Location Features</h3>
+
+                        <div class="form-group">
+                            <label for="MedInc">Median Income ($10,000s)</label>
+                            <input type="number"
+                                   id="MedInc"
+                                   name="MedInc"
+                                   step="0.1"
+                                   min="0.5"
+                                   max="15"
+                                   value="{{ input_data.MedInc if input_data else 5.0 }}"
+                                   required>
+                            <small>Median household income in block (0.5 - 15.0)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Population">Population</label>
+                            <input type="number"
+                                   id="Population"
+                                   name="Population"
+                                   step="1"
+                                   min="100"
+                                   max="5000"
+                                   value="{{ input_data.Population if input_data else 1500 }}"
+                                   required>
+                            <small>Block population (100 - 5000)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Latitude">Latitude</label>
+                            <input type="number"
+                                   id="Latitude"
+                                   name="Latitude"
+                                   step="0.01"
+                                   min="32"
+                                   max="42"
+                                   value="{{ input_data.Latitude if input_data else 37.0 }}"
+                                   required>
+                            <small>Block latitude (32.0 - 42.0)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Longitude">Longitude</label>
+                            <input type="number"
+                                   id="Longitude"
+                                   name="Longitude"
+                                   step="0.01"
+                                   min="-124"
+                                   max="-114"
+                                   value="{{ input_data.Longitude if input_data else -119.0 }}"
+                                   required>
+                            <small>Block longitude (-124.0 to -114.0)</small>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🏡 Property Features</h3>
+
+                        <div class="form-group">
+                            <label for="HouseAge">House Age (years)</label>
+                            <input type="number"
+                                   id="HouseAge"
+                                   name="HouseAge"
+                                   step="1"
+                                   min="1"
+                                   max="52"
+                                   value="{{ input_data.HouseAge if input_data else 20 }}"
+                                   required>
+                            <small>Median house age in block (1 - 52 years)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="AveRooms">Average Rooms</label>
+                            <input type="number"
+                                   id="AveRooms"
+                                   name="AveRooms"
+                                   step="0.1"
+                                   min="3"
+                                   max="10"
+                                   value="{{ input_data.AveRooms if input_data else 6.0 }}"
+                                   required>
+                            <small>Average rooms per household (3.0 - 10.0)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="AveBedrms">Average Bedrooms</label>
+                            <input type="number"
+                                   id="AveBedrms"
+                                   name="AveBedrms"
+                                   step="0.1"
+                                   min="1"
+                                   max="5"
+                                   value="{{ input_data.AveBedrms if input_data else 3.0 }}"
+                                   required>
+                            <small>Average bedrooms per household (1.0 - 5.0)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="AveOccup">Average Occupancy</label>
+                            <input type="number"
+                                   id="AveOccup"
+                                   name="AveOccup"
+                                   step="0.1"
+                                   min="1"
+                                   max="6"
+                                   value="{{ input_data.AveOccup if input_data else 3.0 }}"
+                                   required>
+                            <small>Average household size (1.0 - 6.0)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-predict">
+                    🔮 Predict House Price
+                </button>
+            </form>
+        </div>
+
+        <footer>
+            <p>House Price Prediction System | Powered by Machine Learning</p>
+            {% if model_info %}
+            <p class="footer-small">Model: {{ model_info.get('model_name', 'N/A') }} | Accuracy: R² = {{ "%.4f"|format(model_info.get('test_r2', 0)) }}</p>
+            {% endif %}
+        </footer>
+    </div>
+</body>
+</html>

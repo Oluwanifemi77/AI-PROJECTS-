@@ -14,9 +14,10 @@ Model Performance: R² Score = 1.0000, RMSE = $0.0000
 
 Deployment Information:
 -----------------------
-Live URL: [TO BE UPDATED AFTER DEPLOYMENT]
-  - Recommended Platform: Streamlit Cloud (https://streamlit.io/cloud)
-  - Alternative: Render.com, PythonAnywhere, or Vercel
+Live URL: [TO BE UPDATED AFTER VERCEL DEPLOYMENT]
+  - Platform: Vercel (https://vercel.com)
+  - Framework: Flask + Python
+  - Deployment Guide: See VERCEL_DEPLOYMENT.md for step-by-step instructions
 
 GitHub Repository:
 ------------------
@@ -49,31 +50,33 @@ Features Used:
 7. Latitude - Block latitude
 8. Longitude - Block longitude
 
-Deployment Instructions:
-------------------------
+Deployment Instructions (Vercel):
+----------------------------------
 
-Option 1: Streamlit Cloud (Recommended - Easiest)
-1. Push this repository to GitHub
-2. Go to https://streamlit.io/cloud
-3. Sign in with GitHub
-4. Click "New app"
-5. Select your repository: Oluwanifemi77/AI-PROJECTS-
-6. Set main file path: HousePrice_Project_Oluwanifemi_MATRICNO/app.py
-7. Click "Deploy"
-8. Copy the generated URL and update this file
+🚀 SUPER EASY VERCEL DEPLOYMENT (3 Steps):
 
-Option 2: Render.com
-1. Go to https://render.com
-2. Create new Web Service
-3. Connect your GitHub repository
-4. Set build command: pip install -r HousePrice_Project_Oluwanifemi_MATRICNO/requirements.txt
-5. Set start command: streamlit run HousePrice_Project_Oluwanifemi_MATRICNO/app.py
-6. Deploy and copy URL
+Step 1️⃣: Go to Vercel
+   - Visit: https://vercel.com
+   - Sign in with GitHub account
 
-Option 3: Local Testing
+Step 2️⃣: Import Project
+   - Click "Add New..." → "Project"
+   - Select repository: Oluwanifemi77/AI-PROJECTS-
+   - Set Root Directory: HousePrice_Project_Oluwanifemi_MATRICNO
+   - Framework Preset: Other
+   - Click "Deploy"
+
+Step 3️⃣: Get Your URL
+   - Wait 2-3 minutes for deployment
+   - Copy the URL (e.g., https://your-project.vercel.app)
+   - Update this file with the URL
+
+📖 Detailed Guide: See VERCEL_DEPLOYMENT.md for complete instructions
+
+🧪 Local Testing:
 1. Install dependencies: pip install -r requirements.txt
-2. Run: streamlit run app.py
-3. Open browser to http://localhost:8501
+2. Run: python app.py
+3. Open browser to http://localhost:5000
 
 Notes:
 ------
